@@ -152,14 +152,49 @@ const DayViewCalendar = () => {
     day: "numeric",
   });
 
+  const clearForm = () => {
+    setStartTime(null);
+    setEndTime(null);
+    setName("");
+    setId("");
+  };
+
   const handleSave = () => {
-    // TODO: Implement save logic
-    console.log("Save clicked", { startTime, endTime, name, id });
+    // Validation
+    if (startTime === null || endTime === null || !name.trim()) {
+      alert("Please fill all fields");
+      return;
+    }
+    if (startTime >= endTime) {
+      alert("End time must be after start time");
+      return;
+    }
+
+    if (id) {
+      // Update existing event
+      setEvents(
+        events.map((evt) =>
+          evt.id === id ? { startTime, endTime, name, id } : evt
+        )
+      );
+    } else {
+      // Create new event
+      const newEvent: EventItem = {
+        startTime,
+        endTime,
+        name,
+        id: Date.now().toString(),
+      };
+      setEvents([...events, newEvent]);
+    }
+
+    // Clear form after save
+    clearForm();
   };
 
   const handleDelete = () => {
-    // TODO: Implement delete logic
-    console.log("Delete clicked", { id });
+    setEvents(events.filter((evt) => evt.id !== id));
+    clearForm();
   };
 
   const handleCellClick = (hour: number) => {

@@ -21,6 +21,7 @@ interface HeaderProps {
 
 interface EventsViewProps {
   events: EventItem[];
+  onCellClick: (hour: number) => void;
 }
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
@@ -88,13 +89,46 @@ const Header = ({
   );
 };
 
-const EventsView = ({ events }: EventsViewProps) => {
+const EventsView = ({ events, onCellClick }: EventsViewProps) => {
   return (
     <div>
       <h2>Day View</h2>
-      {HOURS.map((hour, i) => {
-        return <div>{i + 1} hour cell</div>;
-      })}
+      <div>
+        {HOURS.map((hour) => {
+          return (
+            <div
+              key={hour}
+              style={{
+                display: "flex",
+                borderBottom: "1px solid #ccc",
+                minHeight: "60px",
+              }}
+            >
+              <div
+                style={{
+                  width: "80px",
+                  padding: "8px",
+                  fontWeight: "bold",
+                  display: "flex",
+                  alignItems: "flex-start",
+                }}
+              >
+                {hour}:00
+              </div>
+              <div
+                onClick={() => onCellClick(hour)}
+                style={{
+                  flex: 1,
+                  cursor: "pointer",
+                  padding: "8px",
+                }}
+              >
+                {/* Event will be rendered here */}
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 };
@@ -128,6 +162,10 @@ const DayViewCalendar = () => {
     console.log("Delete clicked", { id });
   };
 
+  const handleCellClick = (hour: number) => {
+    setStartTime(hour);
+  };
+
   return (
     <>
       <h1>{dateString}</h1>
@@ -142,7 +180,7 @@ const DayViewCalendar = () => {
         onSave={handleSave}
         onDelete={id ? handleDelete : undefined}
       />
-      <EventsView events={events} />
+      <EventsView events={events} onCellClick={handleCellClick} />
     </>
   );
 };

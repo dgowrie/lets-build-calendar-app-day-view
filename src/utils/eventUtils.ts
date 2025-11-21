@@ -5,6 +5,10 @@ export interface EventItem {
   id: string;
 }
 
+export const clampHour = (hour: number): number => {
+  return Math.max(0, Math.min(23, hour));
+};
+
 export const isHourOccupied = (events: EventItem[], hour: number): boolean => {
   return events.some(
     (evt) =>

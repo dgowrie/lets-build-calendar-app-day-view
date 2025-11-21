@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { isHourOccupied, findEventAtHour, validateEvent } from "./eventUtils";
+import {
+  isHourOccupied,
+  findEventAtHour,
+  validateEvent,
+  clampHour,
+} from "./eventUtils";
 import type { EventItem } from "./eventUtils";
 
 describe("eventUtils", () => {
@@ -100,6 +105,24 @@ describe("eventUtils", () => {
 
       const result = findEventAtHour(events, 3);
       expect(result?.name).toBe("Meeting 1");
+    });
+  });
+
+  describe("clampHour", () => {
+    it("should clamp negative values to 0", () => {
+      expect(clampHour(-1)).toBe(0);
+      expect(clampHour(-10)).toBe(0);
+    });
+
+    it("should clamp values above 23 to 23", () => {
+      expect(clampHour(24)).toBe(23);
+      expect(clampHour(100)).toBe(23);
+    });
+
+    it("should return valid hours unchanged", () => {
+      expect(clampHour(0)).toBe(0);
+      expect(clampHour(12)).toBe(12);
+      expect(clampHour(23)).toBe(23);
     });
   });
 

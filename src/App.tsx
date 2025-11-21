@@ -3,6 +3,7 @@ import {
   type EventItem,
   findEventAtHour,
   validateEvent,
+  clampHour,
 } from "./utils/eventUtils";
 
 interface HeaderProps {
@@ -37,11 +38,11 @@ const Header = ({
   onDelete,
 }: HeaderProps) => {
   const handleStartChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onStartTimeChange(Number(e.target.value));
+    onStartTimeChange(clampHour(Number(e.target.value)));
   };
 
   const handleEndChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onEndTimeChange(Number(e.target.value));
+    onEndTimeChange(clampHour(Number(e.target.value)));
   };
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -61,6 +62,8 @@ const Header = ({
           type="number"
           id="startTime"
           placeholder="Start (0-23)"
+          min="0"
+          max="23"
           value={startTime ?? ""}
         />
         <input
@@ -68,6 +71,8 @@ const Header = ({
           type="number"
           id="endTime"
           placeholder="End (0-23)"
+          min="0"
+          max="23"
           value={endTime ?? ""}
         />
         <input

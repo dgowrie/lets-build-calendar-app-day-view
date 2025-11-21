@@ -22,6 +22,7 @@ interface HeaderProps {
 interface EventsViewProps {
   events: EventItem[];
   onCellClick: (hour: number) => void;
+  onEventClick: (event: EventItem) => void;
 }
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
@@ -89,12 +90,14 @@ const Header = ({
   );
 };
 
-const EventsView = ({ events, onCellClick }: EventsViewProps) => {
+const EventsView = ({ events, onCellClick, onEventClick }: EventsViewProps) => {
   return (
     <div>
       <h2>Day View</h2>
       <div>
         {HOURS.map((hour) => {
+          const eventAtHour = events.find((evt) => evt.startTime === hour);
+
           return (
             <div
               key={hour}
@@ -116,14 +119,32 @@ const EventsView = ({ events, onCellClick }: EventsViewProps) => {
                 {hour}:00
               </div>
               <div
-                onClick={() => onCellClick(hour)}
+                onClick={() => !eventAtHour && onCellClick(hour)}
                 style={{
                   flex: 1,
-                  cursor: "pointer",
+                  cursor: eventAtHour ? "default" : "pointer",
                   padding: "8px",
+                  position: "relative",
                 }}
               >
-                {/* Event will be rendered here */}
+                {eventAtHour && (
+                  <div
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEventClick(eventAtHour);
+                    }}
+                    style={{
+                      backgroundColor: "#3b82f6",
+                      color: "white",
+                      padding: "8px",
+                      borderRadius: "4px",
+                      height: `${(eventAtHour.endTime! - eventAtHour.startTime!) * 60}px`,
+                      cursor: "pointer",
+                    }}
+                  >
+                    {eventAtHour.name}
+                  </div>
+                )}
               </div>
             </div>
           );
@@ -201,6 +222,13 @@ const DayViewCalendar = () => {
     setStartTime(hour);
   };
 
+  const handleEventClick = (event: EventItem) => {
+    setStartTime(event.startTime);
+    setEndTime(event.endTime);
+    setName(event.name);
+    setId(event.id);
+  };
+
   return (
     <>
       <h1>{dateString}</h1>
@@ -215,7 +243,11 @@ const DayViewCalendar = () => {
         onSave={handleSave}
         onDelete={id ? handleDelete : undefined}
       />
-      <EventsView events={events} onCellClick={handleCellClick} />
+      <EventsView
+        events={events}
+        onCellClick={handleCellClick}
+        onEventClick={handleEventClick}
+      />
     </>
   );
 };

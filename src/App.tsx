@@ -25,6 +25,7 @@ interface EventsViewProps {
 }
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
+const PIXELS_PER_HOUR = 60;
 
 const Header = ({
   startTime,
@@ -56,32 +57,50 @@ const Header = ({
   return (
     <div>
       <h2>Event Entry</h2>
-      <form onSubmit={handleSubmit}>
-        <input
-          onChange={handleStartChange}
-          type="number"
-          id="startTime"
-          placeholder="Start (0-23)"
-          min="0"
-          max="23"
-          value={startTime ?? ""}
-        />
-        <input
-          onChange={handleEndChange}
-          type="number"
-          id="endTime"
-          placeholder="End (0-23)"
-          min="0"
-          max="23"
-          value={endTime ?? ""}
-        />
-        <input
-          onChange={handleNameChange}
-          type="text"
-          id="name"
-          placeholder="Event name"
-          value={name}
-        />
+      <form
+        onSubmit={handleSubmit}
+        style={{ display: "flex", gap: "8px", alignItems: "flex-end" }}
+      >
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <label htmlFor="startTime">Start Time</label>
+          <input
+            onChange={handleStartChange}
+            type="number"
+            id="startTime"
+            placeholder="Start (0-23)"
+            min="0"
+            max="23"
+            value={startTime ?? ""}
+            style={{ width: "100px" }}
+            required
+          />
+        </div>
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <label htmlFor="endTime">End Time</label>
+          <input
+            onChange={handleEndChange}
+            type="number"
+            id="endTime"
+            placeholder="End (0-23)"
+            min="0"
+            max="23"
+            value={endTime ?? ""}
+            style={{ width: "100px" }}
+            required
+          />
+        </div>
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <label htmlFor="name">Event Name</label>
+          <input
+            onChange={handleNameChange}
+            type="text"
+            id="name"
+            placeholder="Event name"
+            value={name}
+            style={{ minWidth: "200px" }}
+            required
+          />
+        </div>
         <button type="submit">Save</button>
         {onDelete && (
           <button type="button" onClick={onDelete}>
@@ -146,7 +165,7 @@ const EventsView = ({ events, onCellClick, onEventClick }: EventsViewProps) => {
                       color: "white",
                       padding: "8px",
                       borderRadius: "4px",
-                      height: `${(eventAtHour.endTime! - eventAtHour.startTime!) * 60}px`,
+                      height: `${(eventAtHour.endTime! - eventAtHour.startTime!) * PIXELS_PER_HOUR}px`,
                       cursor: "pointer",
                       zIndex: 1,
                     }}

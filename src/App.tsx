@@ -7,6 +7,22 @@ interface EventItem {
   id: string;
 }
 
+interface HeaderProps {
+  startTime: number | null;
+  endTime: number | null;
+  name: string;
+  id: string;
+  onStartTimeChange: (time: number) => void;
+  onEndTimeChange: (time: number) => void;
+  onNameChange: (name: string) => void;
+  onSave: () => void;
+  onDelete?: () => void;
+}
+
+interface EventsViewProps {
+  events: EventItem[];
+}
+
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 
 const Header = ({
@@ -14,27 +30,65 @@ const Header = ({
   endTime,
   name,
   id,
-  handleStartTimeChange,
-}: EventItem) => {
+  onStartTimeChange,
+  onEndTimeChange,
+  onNameChange,
+  onSave,
+  onDelete,
+}: HeaderProps) => {
+  const handleStartChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    onStartTimeChange(Number(e.target.value));
+  };
+
+  const handleEndChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    onEndTimeChange(Number(e.target.value));
+  };
+
+  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    onNameChange(e.target.value);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSave();
+  };
   return (
     <div>
       <h2>Event Entry</h2>
-      <form>
+      <form onSubmit={handleSubmit}>
         <input
-          onChange={handleStartTimeChange}
-          type="text"
+          onChange={handleStartChange}
+          type="number"
           id="startTime"
-          value={startTime || ""}
+          placeholder="Start (0-23)"
+          value={startTime ?? ""}
         />
-        <input type="text" id="endTime" value={endTime || ""} />
-        <input type="text" id="name" value={name || ""} />
+        <input
+          onChange={handleEndChange}
+          type="number"
+          id="endTime"
+          placeholder="End (0-23)"
+          value={endTime ?? ""}
+        />
+        <input
+          onChange={handleNameChange}
+          type="text"
+          id="name"
+          placeholder="Event name"
+          value={name}
+        />
         <button type="submit">Save</button>
+        {onDelete && (
+          <button type="button" onClick={onDelete}>
+            Delete
+          </button>
+        )}
       </form>
     </div>
   );
 };
 
-const EventsView = ({ events }: Array<EventItem>) => {
+const EventsView = ({ events }: EventsViewProps) => {
   return (
     <div>
       <h2>Day View</h2>
@@ -46,7 +100,7 @@ const EventsView = ({ events }: Array<EventItem>) => {
 };
 
 const DayViewCalendar = () => {
-  const [events, setEvents] = React.useState<Array<EventItem>>();
+  const [events, setEvents] = React.useState<EventItem[]>([]);
 
   const [startTime, setStartTime] = React.useState<number | null>(null);
 
@@ -56,8 +110,14 @@ const DayViewCalendar = () => {
 
   const [id, setId] = React.useState<string>("");
 
-  const handleStartTimeChange = (time: number) => {
-    setStartTime(time);
+  const handleSave = () => {
+    // TODO: Implement save logic
+    console.log("Save clicked", { startTime, endTime, name, id });
+  };
+
+  const handleDelete = () => {
+    // TODO: Implement delete logic
+    console.log("Delete clicked", { id });
   };
 
   return (
@@ -67,14 +127,18 @@ const DayViewCalendar = () => {
         endTime={endTime}
         name={name}
         id={id}
-        handleStartTimeChange={}
+        onStartTimeChange={setStartTime}
+        onEndTimeChange={setEndTime}
+        onNameChange={setName}
+        onSave={handleSave}
+        onDelete={id ? handleDelete : undefined}
       />
-      <EventsView />
+      <EventsView events={events} />
     </>
   );
 };
 
-const App: React.FC = () => {
+const App = () => {
   return (
     <main style={{ fontFamily: "system-ui, sans-serif", padding: "2rem" }}>
       <DayViewCalendar />

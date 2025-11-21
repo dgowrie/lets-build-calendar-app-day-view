@@ -110,6 +110,14 @@ const DayViewCalendar = () => {
 
   const [id, setId] = React.useState<string>("");
 
+  const today = new Date();
+  const dateString = today.toLocaleDateString("en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+
   const handleSave = () => {
     // TODO: Implement save logic
     console.log("Save clicked", { startTime, endTime, name, id });
@@ -122,6 +130,7 @@ const DayViewCalendar = () => {
 
   return (
     <>
+      <h1>{dateString}</h1>
       <Header
         startTime={startTime}
         endTime={endTime}

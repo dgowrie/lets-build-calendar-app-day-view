@@ -26,6 +26,16 @@ interface EventsViewProps {
 
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
 const PIXELS_PER_HOUR = 60;
+const EVENT_PADDING = 8;
+
+/**
+ * Calculate the height of an event block based on its duration
+ * Accounts for padding to ensure proper layout across hour cell blocks
+ */
+const calculateEventHeight = (startTime: number, endTime: number): number => {
+  const durationInHours = endTime - startTime;
+  return durationInHours * PIXELS_PER_HOUR - 2 * EVENT_PADDING;
+};
 
 const Header = ({
   startTime,
@@ -163,9 +173,9 @@ const EventsView = ({ events, onCellClick, onEventClick }: EventsViewProps) => {
                       right: "8px",
                       backgroundColor: "#3b82f6",
                       color: "white",
-                      padding: "8px",
+                      padding: `${EVENT_PADDING}px`,
                       borderRadius: "4px",
-                      height: `${(eventAtHour.endTime! - eventAtHour.startTime!) * PIXELS_PER_HOUR}px`,
+                      height: `${calculateEventHeight(eventAtHour.startTime!, eventAtHour.endTime!)}px`,
                       cursor: "pointer",
                       zIndex: 1,
                     }}

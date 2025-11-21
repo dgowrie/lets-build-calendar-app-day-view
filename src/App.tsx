@@ -1,11 +1,9 @@
 import React from "react";
-
-interface EventItem {
-  startTime: number | null;
-  endTime: number | null;
-  name: string;
-  id: string;
-}
+import {
+  type EventItem,
+  findEventAtHour,
+  validateEvent,
+} from "./utils/eventUtils";
 
 interface HeaderProps {
   startTime: number | null;
@@ -96,7 +94,8 @@ const EventsView = ({ events, onCellClick, onEventClick }: EventsViewProps) => {
       <h2>Day View</h2>
       <div>
         {HOURS.map((hour) => {
-          const eventAtHour = events.find((evt) => evt.startTime === hour);
+          const eventAtHour = findEventAtHour(events, hour);
+          const isStartHour = eventAtHour?.startTime === hour;
 
           return (
             <div
@@ -127,19 +126,24 @@ const EventsView = ({ events, onCellClick, onEventClick }: EventsViewProps) => {
                   position: "relative",
                 }}
               >
-                {eventAtHour && (
+                {eventAtHour && isStartHour && (
                   <div
                     onClick={(e) => {
                       e.stopPropagation();
                       onEventClick(eventAtHour);
                     }}
                     style={{
+                      position: "absolute",
+                      top: 0,
+                      left: "8px",
+                      right: "8px",
                       backgroundColor: "#3b82f6",
                       color: "white",
                       padding: "8px",
                       borderRadius: "4px",
                       height: `${(eventAtHour.endTime! - eventAtHour.startTime!) * 60}px`,
                       cursor: "pointer",
+                      zIndex: 1,
                     }}
                   >
                     {eventAtHour.name}
@@ -182,12 +186,9 @@ const DayViewCalendar = () => {
 
   const handleSave = () => {
     // Validation
-    if (startTime === null || endTime === null || !name.trim()) {
-      alert("Please fill all fields");
-      return;
-    }
-    if (startTime >= endTime) {
-      alert("End time must be after start time");
+    const error = validateEvent(startTime, endTime, name);
+    if (error) {
+      alert(error);
       return;
     }
 
